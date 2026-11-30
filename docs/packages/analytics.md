@@ -34,11 +34,14 @@ cookieless events need.
 
 The settings are fixed, so no site can loosen them by accident:
 
-- no cookies and no browser storage;
+- no cookies and no browser storage: PostHog's client tests whether local
+  storage works by writing a value and removing it, and leaves nothing;
 - one page view for each load, and nothing else: no autocapture, session
   recording, surveys, heatmaps or page-leave events;
 - no person profiles;
-- no further scripts loaded;
+- no further scripts loaded, and no request for feature flags or settings;
+- its own PostHog instance, so another use of PostHog on the page neither
+  changes these settings nor receives its page views;
 - a browser that asks not to be tracked (Do Not Track or Global Privacy
   Control) sends nothing, and does not load PostHog's client.
 

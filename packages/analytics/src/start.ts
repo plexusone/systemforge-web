@@ -15,10 +15,21 @@ export interface AnalyticsOptions {
 
 /** The part of the PostHog client used here. */
 export interface PageViewClient {
-  init(key: string, config: Partial<PostHogConfig>): unknown;
+  init(key: string, config: Partial<PostHogConfig>, name: string): PageViewInstance;
+}
+
+/** The instance that {@link PageViewClient.init} starts. */
+export interface PageViewInstance {
   register(properties: Record<string, unknown>): unknown;
   capture(event: string): unknown;
 }
+
+/**
+ * The name of the instance used here. PostHog's default instance is shared by
+ * the whole page: started by someone else it would send to their project with
+ * their settings, and started here it would change theirs.
+ */
+const instanceName = 'plexusone_analytics';
 
 /** PostHog's EU cloud, storing nothing in the browser and sending only page views. */
 const privacyConfig = {
@@ -36,6 +47,8 @@ const privacyConfig = {
   capture_heatmaps: false,
   capture_performance: false,
   disable_external_dependency_loading: true,
+  // No request for feature flags or for the project's remote settings.
+  advanced_disable_flags: true,
   // Sent once below, after the site is registered, so that it carries it.
   capture_pageview: false,
   capture_pageleave: false,
@@ -52,12 +65,15 @@ export async function start(
   { site, host, key }: AnalyticsOptions,
   load: () => Promise<PageViewClient>
 ): Promise<void> {
-  if (!key || location.hostname !== host || optedOut()) return;
+  // On a server, such as a static build that renders the page, there is no
+  // location and no page view.
+  if (!key || typeof location === 'undefined') return;
+  if (location.hostname !== host || optedOut()) return;
   try {
     const client = await load();
-    client.init(key, { ...privacyConfig });
-    client.register({ site, surface: 'marketing' });
-    client.capture('$pageview');
+    const instance = client.init(key, { ...privacyConfig }, instanceName);
+    instance.register({ site, surface: 'marketing' });
+    instance.capture('$pageview');
   } catch {
     // Analytics never breaks the page: a blocked or failed script is a
     // view that is not counted.

@@ -5,12 +5,17 @@ const options: AnalyticsOptions = { site: 'example', host: location.hostname, ke
 
 function setup() {
   const calls: string[] = [];
-  const client = {
-    init: vi.fn((_key: string, _config: object) => calls.push('init')),
+  const instance = {
     register: vi.fn((_properties: object) => calls.push('register')),
     capture: vi.fn((_event: string) => calls.push('capture')),
   };
-  return { calls, client, load: vi.fn(async () => client) };
+  const client = {
+    init: vi.fn((_key: string, _config: object, _name: string) => {
+      calls.push('init');
+      return instance;
+    }),
+  };
+  return { calls, client, instance, load: vi.fn(async () => client) };
 }
 
 function setNavigator(name: 'doNotTrack' | 'globalPrivacyControl', value: unknown) {
@@ -19,17 +24,18 @@ function setNavigator(name: 'doNotTrack' | 'globalPrivacyControl', value: unknow
 
 describe('start', () => {
   afterEach(() => {
+    vi.unstubAllGlobals();
     Reflect.deleteProperty(navigator, 'doNotTrack');
     Reflect.deleteProperty(navigator, 'globalPrivacyControl');
   });
 
   it('sends one page view, after registering the site', async () => {
-    const { calls, client, load } = setup();
+    const { calls, client, instance, load } = setup();
     await start(options, load);
     expect(calls).toEqual(['init', 'register', 'capture']);
     expect(client.init.mock.calls[0][0]).toBe('phc_test');
-    expect(client.register).toHaveBeenCalledWith({ site: 'example', surface: 'marketing' });
-    expect(client.capture).toHaveBeenCalledWith('$pageview');
+    expect(instance.register).toHaveBeenCalledWith({ site: 'example', surface: 'marketing' });
+    expect(instance.capture).toHaveBeenCalledWith('$pageview');
   });
 
   it('keeps the privacy settings, whatever the caller passes', async () => {
@@ -55,6 +61,7 @@ describe('start', () => {
       capture_heatmaps: false,
       capture_performance: false,
       disable_external_dependency_loading: true,
+      advanced_disable_flags: true,
       capture_pageview: false,
       capture_pageleave: false,
     });
@@ -80,14 +87,27 @@ describe('start', () => {
     expect(load).not.toHaveBeenCalled();
   });
 
+  it('uses its own instance, not the one the page shares', async () => {
+    const { client, load } = setup();
+    await start(options, load);
+    expect(client.init.mock.calls[0][2]).toBe('plexusone_analytics');
+  });
+
+  it('does nothing on a server, where there is no location', async () => {
+    vi.stubGlobal('location', undefined);
+    const { load } = setup();
+    await expect(start(options, load)).resolves.toBeUndefined();
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it('does not reject when the client cannot load or start', async () => {
     const failed = () => Promise.reject(new Error('blocked'));
     await expect(start(options, failed)).resolves.toBeUndefined();
-    const { client, load } = setup();
+    const { client, instance, load } = setup();
     client.init.mockImplementation(() => {
       throw new Error('broken');
     });
     await expect(start(options, load)).resolves.toBeUndefined();
-    expect(client.capture).not.toHaveBeenCalled();
+    expect(instance.capture).not.toHaveBeenCalled();
   });
 });
