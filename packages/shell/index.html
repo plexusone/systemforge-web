@@ -3112,8 +3112,8 @@ and reads any preference not passed from storage. <code>adoptCarriedPreferences(
 is called for you by <code>ShellProvider</code>, so by <code>AppShell</code>, and by
 <code>applyStoredTheme()</code>; call it yourself only in a shell that does neither.</p>
 <h3 id="profile-menu">Profile menu<a class="headerlink" href="#profile-menu" title="Permanent link">&para;</a></h3>
-<p>Under <code>SessionProvider</code>, the bar shows <code>ProfileMenu</code>: who is signed in, the
-current organization, the role held in this application (falling back to
+<p>Under <code>SessionProvider</code>, the bar shows <code>ProfileMenu</code>: who is signed in (a name
+that is an email address is not shown as a name), the current organization, the role held in this application (falling back to
 the organization role), the application's <code>profileItems</code>, and sign out. It
 has no default links. Applications on <code>AuthProvider</code> keep <code>UserMenu</code>, whose
 default links were removed for the same reason.</p>
