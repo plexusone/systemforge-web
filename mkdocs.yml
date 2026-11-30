@@ -52,6 +52,7 @@ nav:
       - Writing an Application: guides/writing-an-application.md
       - Adding Invite Pages: guides/invite-gated-signup.md
       - Adding Read-Aloud and Voice Input: guides/read-aloud.md
+      - Counting Page Views: guides/page-views.md
       - Releasing: guides/releasing.md
   - Packages:
       - Overview: packages/index.md

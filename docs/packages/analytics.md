@@ -27,6 +27,8 @@ startAnalytics({
 | `host` | The live host. Any other host, such as a preview, sends nothing |
 | `key`  | The PostHog project's public key. Without one, nothing is sent  |
 
+[Counting Page Views](../guides/page-views.md) is the step-by-step guide.
+
 Turn on cookieless server hash mode in the PostHog project, which the
 cookieless events need.
 
