@@ -8,6 +8,7 @@ Alphabetical; see [Packages](docs/packages/index.md) for how they depend on each
 
 | Package                    | Description                          | npm                                                                                                                     |
 | -------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `@plexusone/analytics`     | Cookieless page-view counting        | [![npm](https://img.shields.io/npm/v/@plexusone/analytics)](https://www.npmjs.com/package/@plexusone/analytics)         |
 | `@plexusone/api-client`    | HTTP client                          | [![npm](https://img.shields.io/npm/v/@plexusone/api-client)](https://www.npmjs.com/package/@plexusone/api-client)       |
 | `@plexusone/auth`          | Authentication primitives            | [![npm](https://img.shields.io/npm/v/@plexusone/auth)](https://www.npmjs.com/package/@plexusone/auth)                   |
 | `@plexusone/chat`          | Chat components                      | [![npm](https://img.shields.io/npm/v/@plexusone/chat)](https://www.npmjs.com/package/@plexusone/chat)                   |
