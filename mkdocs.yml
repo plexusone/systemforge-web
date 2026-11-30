@@ -52,9 +52,11 @@ nav:
       - Writing an Application: guides/writing-an-application.md
       - Adding Invite Pages: guides/invite-gated-signup.md
       - Adding Read-Aloud and Voice Input: guides/read-aloud.md
+      - Counting Page Views: guides/page-views.md
       - Releasing: guides/releasing.md
   - Packages:
       - Overview: packages/index.md
+      - '@plexusone/analytics': packages/analytics.md
       - '@plexusone/api-client': packages/api-client.md
       - '@plexusone/auth': packages/auth.md
       - '@plexusone/chat': packages/chat.md
@@ -95,6 +97,7 @@ nav:
               - Tasks: specs/initiatives/invention/productgraph/TASKS.md
   - Releases:
       - Changelog: changelog.md
+      - v0.13.0: releases/v0.13.0.md
       - v0.12.0: releases/v0.12.0.md
       - v0.11.0: releases/v0.11.0.md
       - v0.10.0: releases/v0.10.0.md

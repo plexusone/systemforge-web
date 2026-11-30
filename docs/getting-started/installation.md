@@ -16,6 +16,7 @@ pnpm add @plexusone/auth @plexusone/tenant @plexusone/shell
 
 # Optional packages
 pnpm add @plexusone/api-client    # HTTP client
+pnpm add @plexusone/analytics     # Cookieless page views
 pnpm add @plexusone/telemetry     # Event tracking
 pnpm add @plexusone/pages         # Pre-built pages
 pnpm add @plexusone/design-tokens # Design tokens

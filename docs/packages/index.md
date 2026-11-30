@@ -15,20 +15,21 @@ SystemForge Web is a monorepo of focused packages, published to npm under
 
 @plexusone/pages ─────▶ @plexusone/auth
 
-Standalone: @plexusone/api-client, @plexusone/chat,
+Standalone: @plexusone/analytics, @plexusone/api-client, @plexusone/chat,
             @plexusone/design-tokens, @plexusone/login-card,
             @plexusone/speech, @plexusone/telemetry
 ```
 
 An arrow is a peer dependency: the application installs both, and they
 share one copy. Every package also needs React 19, except
-`@plexusone/design-tokens`, the main entry point of `@plexusone/speech`, and
+`@plexusone/analytics`, `@plexusone/design-tokens`, the main entry point of `@plexusone/speech`, and
 the main and `/scanner` entry points of `@plexusone/login-card`.
 
 ## Package summary
 
 | Package                                      | Purpose                            | Key exports                                                                                                                 |
 | -------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [@plexusone/analytics](analytics.md)         | Cookieless page views              | `startAnalytics`                                                                                                            |
 | [@plexusone/api-client](api-client.md)       | HTTP client                        | `ApiProvider`, `useApiClient`, `createApiClient`                                                                            |
 | [@plexusone/auth](auth.md)                   | Authentication and the BFF session | `SessionProvider`, `useSession`, `AuthProvider`, `ProtectedRoute`                                                           |
 | [@plexusone/chat](chat.md)                   | Chat components                    | `ChatProvider`, `ChatWidget`, `ChatEmbed`                                                                                   |

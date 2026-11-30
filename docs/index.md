@@ -19,6 +19,7 @@ SystemForge Web provides a complete set of React packages for building productio
 | `@plexusone/auth`          | Authentication primitives (AuthProvider, ProtectedRoute) |
 | `@plexusone/tenant`        | Multi-tenant context (TenantProvider, RequireRole)       |
 | `@plexusone/api-client`    | HTTP client with auth integration                        |
+| `@plexusone/analytics`     | Cookieless page-view counting                            |
 | `@plexusone/telemetry`     | Event instrumentation and error tracking                 |
 | `@plexusone/shell`         | Application shell components                             |
 | `@plexusone/pages`         | Pre-built pages (Login, Settings, Error)                 |
