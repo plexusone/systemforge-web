@@ -16,7 +16,7 @@
         <link rel="prev" href="../guides/releasing/">
       
       
-        <link rel="next" href="api-client/">
+        <link rel="next" href="analytics/">
       
       
         
@@ -550,6 +550,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../guides/page-views/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Counting Page Views
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../guides/releasing/" class="md-nav__link">
         
   
@@ -735,6 +763,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analytics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    @plexusone/analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2090,6 +2146,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../releases/v0.13.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.13.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../releases/v0.12.0/" class="md-nav__link">
         
   
@@ -2686,13 +2770,13 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>@plexusone/pages ─────▶ @plexusone/auth
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Standalone: @plexusone/api-client, @plexusone/chat,
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>Standalone: @plexusone/analytics, @plexusone/api-client, @plexusone/chat,
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>            @plexusone/design-tokens, @plexusone/login-card,
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>            @plexusone/speech, @plexusone/telemetry
 </code></pre></div>
 <p>An arrow is a peer dependency: the application installs both, and they
 share one copy. Every package also needs React 19, except
-<code>@plexusone/design-tokens</code>, the main entry point of <code>@plexusone/speech</code>, and
+<code>@plexusone/analytics</code>, <code>@plexusone/design-tokens</code>, the main entry point of <code>@plexusone/speech</code>, and
 the main and <code>/scanner</code> entry points of <code>@plexusone/login-card</code>.</p>
 <h2 id="package-summary">Package summary<a class="headerlink" href="#package-summary" title="Permanent link">&para;</a></h2>
 <table>
@@ -2704,6 +2788,11 @@ the main and <code>/scanner</code> entry points of <code>@plexusone/login-card</
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="analytics/">@plexusone/analytics</a></td>
+<td>Cookieless page views</td>
+<td><code>startAnalytics</code></td>
+</tr>
 <tr>
 <td><a href="api-client/">@plexusone/api-client</a></td>
 <td>HTTP client</td>

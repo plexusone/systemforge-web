@@ -29,6 +29,10 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
+         <loc>https://plexusone.github.io/systemforge-web/guides/page-views/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
          <loc>https://plexusone.github.io/systemforge-web/guides/read-aloud/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
@@ -42,6 +46,10 @@
     </url>
     <url>
          <loc>https://plexusone.github.io/systemforge-web/packages/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://plexusone.github.io/systemforge-web/packages/analytics/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
@@ -114,6 +122,10 @@
     </url>
     <url>
          <loc>https://plexusone.github.io/systemforge-web/releases/v0.12.0/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://plexusone.github.io/systemforge-web/releases/v0.13.0/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
