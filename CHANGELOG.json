@@ -11,25 +11,81 @@
       "date": "2026-11-30",
       "highlights": [
         {
-          "description": "`@plexusone/analytics` 0.1.0, new: cookieless page-view counting for sites, with privacy settings a site cannot change"
+          "description": "Sign-in pages build their buttons from what the deployment offers, for SystemForge v0.39.0 and later",
+          "commit": "78baec6"
         },
         {
-          "description": "Packages: `@plexusone/analytics` 0.1.0; the others are unchanged"
+          "description": "An email address is no longer shown as a person's name",
+          "commit": "d8b0702"
+        },
+        {
+          "description": "`@plexusone/analytics` 0.1.0, new: cookieless page-view counting for sites, with privacy settings a site cannot change",
+          "commit": "ccd4c28"
+        },
+        {
+          "description": "Packages: `@plexusone/analytics` 0.1.0, `@plexusone/auth` 0.3.2, `@plexusone/pages` 0.5.0 and `@plexusone/shell` 0.3.1; the others are unchanged"
+        }
+      ],
+      "upgradeGuide": [
+        {
+          "description": "`LoginPage` without `oauthProviders` shows the methods the BFF lists, and used to show none: pass `[]` for no buttons",
+          "commit": "78baec6"
+        },
+        {
+          "description": "`@plexusone/pages` 0.5.0 and `@plexusone/shell` 0.3.1 need `@plexusone/auth` 0.3.2",
+          "commit": "d8b0702"
         }
       ],
       "added": [
         {
-          "description": "`startAnalytics({ site, host, key })` counts the page view on the live host through PostHog's EU cloud, and loads nothing for a browser that asks not to be tracked"
+          "description": "`useSignInMethods`, `BFFClient.getSignInMethods` and `SignInMethodInfo` read the BFF's `GET /bff/auth/methods`, and `useAuth` returns `bffBaseUrl`",
+          "commit": "78baec6"
+        },
+        {
+          "description": "`safeName`, `displayName`, `looksLikeAddress` and `DEFAULT_NAME` in `@plexusone/auth`",
+          "commit": "d8b0702"
+        },
+        {
+          "description": "`startAnalytics({ site, host, key })` counts the page view on the live host through PostHog's EU cloud, and loads nothing for a browser that asks not to be tracked",
+          "commit": "ccd4c28"
+        }
+      ],
+      "changed": [
+        {
+          "description": "`LoginPage` offers the deployment's methods when `oauthProviders` is omitted and, with no password form and no list, SystemAuth's own sign-in page",
+          "commit": "78baec6"
+        },
+        {
+          "description": "The profile and user menus, the account settings page and the members page show no address in a name's place; the settings page asks for a name when the stored one is an address",
+          "commit": "d8b0702"
         }
       ],
       "tests": [
         {
-          "description": "The fixed settings, the host and key checks, Do Not Track, Global Privacy Control, and a client that cannot load"
+          "description": "Names that are email addresses",
+          "commit": "7f7706e"
+        },
+        {
+          "description": "The sign-in methods from the BFF to the login page",
+          "commit": "17b2482"
+        },
+        {
+          "description": "The fixed analytics settings, the host and key checks, Do Not Track, Global Privacy Control, and a client that cannot load",
+          "commit": "a71c6ee"
         }
       ],
       "documentation": [
         {
-          "description": "The `@plexusone/analytics` page"
+          "description": "The sign-in methods and the name helpers",
+          "commit": "9fad90d"
+        },
+        {
+          "description": "The `@plexusone/analytics` page",
+          "commit": "690db22"
+        },
+        {
+          "description": "The guide to counting page views",
+          "commit": "4ecf459"
         }
       ]
     },
