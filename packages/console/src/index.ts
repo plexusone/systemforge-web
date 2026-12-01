@@ -35,6 +35,7 @@ export type {
   PlanColumn,
   Price,
   PricingView,
+  NextChange,
   Subscription,
   Connection,
   ConnectionState,

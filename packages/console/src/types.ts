@@ -164,8 +164,24 @@ export interface Subscription {
   status: string;
   currentPeriodEnd: string;
   cancelAtPeriodEnd: boolean;
+  /** How it is billed; absent when not known. SystemForge v0.45.0 and later. */
+  interval?: Price['interval'];
+  /** What is set to happen to it; absent when it renews as it is. SystemForge v0.45.0 and later. */
+  next?: NextChange;
   /** Whether a payment provider subscription stands behind it, managed in the billing portal. */
   paid: boolean;
+}
+
+/** What is set to happen to a subscription. It does not change the plan granted now. */
+export interface NextChange {
+  /** `ends`, such as after a cancellation, or `changes`, such as a downgrade at the period's end. */
+  kind: 'ends' | 'changes';
+  /** When; absent when the provider did not say. */
+  at?: string;
+  /** The plan the organization will be on; absent for a change to something else. */
+  plan?: string;
+  /** How that plan will be billed; absent when it is not. */
+  interval?: Price['interval'];
 }
 
 /** An organization's billing, as the console's billing API serves it. */
@@ -185,5 +201,9 @@ export interface BillingStatus {
   subscription?: Subscription;
   /** Whether the person may choose a plan and open the billing portal. */
   canManage: boolean;
+  /** Whether tax is added to the prices at checkout. SystemForge v0.45.0 and later. */
+  taxAdded?: boolean;
+  /** The application to lead back to. SystemForge v0.45.0 and later. */
+  app?: { name: string; url: string };
   pricing: PricingView;
 }
