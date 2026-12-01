@@ -7,6 +7,50 @@
   "maintainers": ["grokify", "johncwang@gmail.com"],
   "releases": [
     {
+      "version": "v0.14.0",
+      "date": "2026-12-01",
+      "highlights": [
+        {
+          "description": "The console's Billing page says what happens next to a subscription, says when tax is added, confirms a payment by itself and leads back to the application, for SystemForge v0.45.0 and later"
+        },
+        {
+          "description": "Packages: `@plexusone/console` 0.5.0; the others are unchanged"
+        }
+      ],
+      "added": [
+        {
+          "description": "What is next for a subscription: a change of plan with its date and price, the price of a renewal, and when a canceled plan ends"
+        },
+        {
+          "description": "Prices say \"plus tax\" where tax is added at checkout, and the page links back to the application the deployment names"
+        },
+        {
+          "description": "The return from checkout waits for the payment provider's confirmation, offers no plan meanwhile, and after a minute says not to pay again"
+        },
+        {
+          "description": "`NextChange`, what is set to happen to a subscription, is exported with the other console types"
+        }
+      ],
+      "fixed": [
+        {
+          "description": "After an incomplete first payment the plans are on sale again, where the page said the subscription had ended"
+        },
+        {
+          "description": "An unpaid or paused subscription is sent to the billing portal, where the page said it had ended"
+        }
+      ],
+      "tests": [
+        {
+          "description": "What is next in each state, tax, the link back, the confirmation, and which subscriptions are managed or sold again"
+        }
+      ],
+      "documentation": [
+        {
+          "description": "The `@plexusone/console` page describes what is next, tax and the confirmation"
+        }
+      ]
+    },
+    {
       "version": "v0.13.0",
       "date": "2026-11-30",
       "highlights": [
