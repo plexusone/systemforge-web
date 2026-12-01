@@ -2179,6 +2179,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../releases/v0.14.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.14.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../releases/v0.13.0/" class="md-nav__link">
         
   
@@ -2936,9 +2964,20 @@ deployment".</p>
 <li><strong>Owners and admins</strong> choose a plan, which sends them to checkout, and,
   once the organization pays, open the billing portal to change or cancel
   the plan, update the card and download invoices.</li>
-<li><strong>Returning from checkout,</strong> <code>?checkout=success</code> thanks the buyer and
-  offers a refresh, since the plan changes when the payment provider
-  confirms it; <code>?checkout=canceled</code> says nothing was charged.</li>
+<li><strong>What is next</strong> follows the plan: "Renews on Jan 1, 2027, $19 a month plus
+  tax", "Changes to Plus on Jan 1, 2027", or "Canceled; the plan ends on Jan 1,
+  2027", from <code>subscription.next</code> (SystemForge v0.45.0 or later; an earlier one
+  shows the renewal or the cancellation alone).</li>
+<li><strong>Tax:</strong> when the deployment adds tax at checkout (<code>taxAdded</code>), each price
+  says "plus tax".</li>
+<li><strong>Returning from checkout,</strong> <code>?checkout=success</code> asks every two seconds, for
+  up to a minute, whether the payment provider has confirmed the plan, and
+  offers no other plan meanwhile. Then it says which plan the organization is
+  on, or that there is no need to pay again. <code>?checkout=canceled</code> says nothing
+  was charged.</li>
+<li><strong>Back to the application:</strong> a link to <code>app</code>, when the deployment names one.</li>
+<li><strong>An incomplete first payment</strong> leaves the plans on sale, and a subscription
+  that is unpaid or paused is sent to the billing portal.</li>
 <li><strong>Free mode,</strong> when the deployment takes no payments, shows the plans
   with no way to buy and says so. A test-mode key shows "Test mode: no real
   charges".</li>
