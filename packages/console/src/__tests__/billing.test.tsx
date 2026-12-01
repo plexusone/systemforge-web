@@ -313,6 +313,54 @@ describe('Billing', () => {
       expect(asked).toBe(1);
     });
 
+    it('gives up on a read that never ends, and still gets to the late state', async () => {
+      await open();
+      const asks: (AbortSignal | null | undefined)[] = [];
+      vi.stubGlobal(
+        'fetch',
+        (_: unknown, init?: RequestInit) =>
+          new Promise<Response>((_done, refuse) => {
+            asks.push(init?.signal);
+            init?.signal?.addEventListener('abort', () => refuse(new Error('aborted')));
+          })
+      );
+      await pass(2000 + 9999);
+      expect(asks).toHaveLength(1);
+      expect(asks[0]?.aborted).toBe(false);
+      await pass(1);
+      expect(asks[0]?.aborted).toBe(true);
+      await pass(2000);
+      expect(asks).toHaveLength(2);
+      await pass(48000);
+      expect(screen.getByRole('status')).toHaveTextContent('There is no need to pay again.');
+      expect(screen.getByRole('button', { name: 'Check again' })).toBeInTheDocument();
+    });
+
+    it('ends a read under way when the page is left', async () => {
+      await open();
+      let signal: AbortSignal | null | undefined;
+      vi.stubGlobal('fetch', (_: unknown, init?: RequestInit) => {
+        signal = init?.signal;
+        return new Promise<Response>(() => undefined);
+      });
+      await pass(2000);
+      expect(signal?.aborted).toBe(false);
+      cleanup();
+      expect(signal?.aborted).toBe(true);
+    });
+
+    it('leads back once the plan is confirmed or late, and not while it waits', async () => {
+      current = status({ app: home });
+      await open();
+      expect(screen.queryByRole('link', { name: /^Back to/ })).toBeNull();
+      await pass(60000);
+      expect(screen.getAllByRole('link', { name: 'Back to Example' })).toHaveLength(1);
+      cleanup();
+      current = status({ plan: 'builder', subscription: held(), app: home });
+      await open();
+      expect(screen.getAllByRole('link', { name: 'Back to Example' })).toHaveLength(1);
+    });
+
     it('stops asking when the page is left', async () => {
       await open();
       cleanup();

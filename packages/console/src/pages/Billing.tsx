@@ -21,6 +21,8 @@ export function Billing(): ReactNode {
   const waiting = returned === 'success' && status.data !== undefined && !holds(status.data);
   const confirm = useConfirmation(org, waiting);
   const data = confirm.data ?? status.data;
+  const confirmed = data !== undefined && holds(data);
+  const confirming = returned === 'success' && !confirmed && !confirm.late;
 
   const header = (
     <PageHeader
@@ -63,7 +65,7 @@ export function Billing(): ReactNode {
           role="status"
           className="mb-4 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm"
         >
-          {holds(data) ? (
+          {confirmed ? (
             <>Thank you. You are on the {planName(data, data.plan)} plan.</>
           ) : confirm.late ? (
             <>
@@ -76,7 +78,7 @@ export function Billing(): ReactNode {
           ) : (
             'Thank you. Confirming your plan with the payment provider…'
           )}
-          {holds(data) && data.app && <> {backLink(data.app)}</>}
+          {confirmed && data.app && <> {backLink(data.app)}</>}
         </p>
       )}
       {returned === 'canceled' && (
@@ -87,26 +89,24 @@ export function Billing(): ReactNode {
           Checkout was canceled. Nothing was charged.
         </p>
       )}
-      <BillingView
-        org={org}
-        status={data}
-        confirming={returned === 'success' && !holds(data) && !confirm.late}
-      />
-      {data.app && !(returned === 'success' && holds(data)) && (
+      <BillingView org={org} status={data} confirming={confirming} />
+      {data.app && (returned !== 'success' || confirm.late) && (
         <p className="mt-6 text-sm">{backLink(data.app)}</p>
       )}
     </>
   );
 }
 
-/** How often, and how many times, a return from checkout asks whether the plan changed. */
+/** How often a return from checkout asks whether the plan changed, for how long, and how long one read may take. */
 const CONFIRM_EVERY_MS = 2000;
-const CONFIRM_TIMES = 30;
+const CONFIRM_FOR_MS = 60_000;
+const CONFIRM_READ_MS = 10_000;
 
 /**
  * useConfirmation reads the billing again while waiting for the payment
  * provider to confirm a checkout, which usually takes a few seconds. late is
- * whether it gave up; again starts over. A read that fails is tried again.
+ * whether it gave up; again starts over. A read that fails, or takes too long,
+ * is tried again.
  */
 function useConfirmation(
   org: string,
@@ -118,19 +118,26 @@ function useConfirmation(
   useEffect(() => {
     if (!waiting) return;
     let live = true;
+    let read: AbortController | undefined;
     let timer: ReturnType<typeof setTimeout>;
-    const ask = async (left: number): Promise<void> => {
-      const data = await api.billing(org).catch(() => undefined);
+    const stop = Date.now() + CONFIRM_FOR_MS;
+    const ask = async (): Promise<void> => {
+      const reading = new AbortController();
+      read = reading;
+      const deadline = setTimeout(() => reading.abort(), CONFIRM_READ_MS);
+      const data = await api.billing(org, reading.signal).catch(() => undefined);
+      clearTimeout(deadline);
       if (!live) return;
       if (data) setFound({ org, data });
       if (data && holds(data)) return;
-      if (left <= 1) setLateRound(round);
-      else timer = setTimeout(() => void ask(left - 1), CONFIRM_EVERY_MS);
+      if (Date.now() >= stop) setLateRound(round);
+      else timer = setTimeout(() => void ask(), CONFIRM_EVERY_MS);
     };
-    timer = setTimeout(() => void ask(CONFIRM_TIMES), CONFIRM_EVERY_MS);
+    timer = setTimeout(() => void ask(), CONFIRM_EVERY_MS);
     return () => {
       live = false;
       clearTimeout(timer);
+      read?.abort();
     };
   }, [org, waiting, round]);
   return {

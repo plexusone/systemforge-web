@@ -70,7 +70,7 @@ export const api = {
     }),
   disconnect: (org: string, id: string) => request<Connection>(conn(org, id), { method: 'DELETE' }),
   /** The organization's plan, subscription and the plans it can choose. */
-  billing: (org: string) => request<BillingStatus>(billing(org)),
+  billing: (org: string, signal?: AbortSignal) => request<BillingStatus>(billing(org), { signal }),
   /** Starts a checkout for a plan; the browser goes to the returned address. */
   checkout: (org: string, plan: string, interval: string) =>
     request<{ url: string }>(`${billing(org)}/checkout`, {
