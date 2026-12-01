@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAppContext } from '@plexusone/host';
 import { Button } from '@plexusone/ui';
 import { ApiError, api } from '../api';
 import { ErrorNote, Loading, PageHeader } from '../components/ui';
 import { useLoad } from '../useLoad';
-import type { BillingStatus, LimitRow, PlanColumn, Price } from '../types';
+import type { BillingStatus, LimitRow, NextChange, PlanColumn, Price } from '../types';
 
 /** Where the browser is sent for checkout and the portal; replaced in tests. */
 export const browser = {
@@ -18,13 +18,18 @@ export function Billing(): ReactNode {
   const status = useLoad(() => api.billing(org), [org]);
   const [params] = useSearchParams();
   const returned = params.get('checkout');
+  const waiting = returned === 'success' && status.data !== undefined && !holds(status.data);
+  const confirm = useConfirmation(org, waiting);
+  const data = confirm.data ?? status.data;
+  const confirmed = data !== undefined && holds(data);
+  const confirming = returned === 'success' && !confirmed && !confirm.late;
 
   const header = (
     <PageHeader
       title="Billing"
       subtitle="Your organization's plan. Every application in the organization follows it."
     >
-      {status.data?.mode === 'test' && (
+      {data?.mode === 'test' && (
         <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
           Test mode: no real charges
         </span>
@@ -44,7 +49,7 @@ export function Billing(): ReactNode {
       </>
     );
   }
-  if (!status.data) {
+  if (!data) {
     return (
       <>
         {header}
@@ -60,11 +65,20 @@ export function Billing(): ReactNode {
           role="status"
           className="mb-4 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm"
         >
-          Thank you. Your payment went through; your plan changes as soon as the payment provider
-          confirms it.{' '}
-          <button type="button" className="underline" onClick={status.reload}>
-            Refresh
-          </button>
+          {confirmed ? (
+            <>Thank you. You are on the {planName(data, data.plan)} plan.</>
+          ) : confirm.late ? (
+            <>
+              Thank you. Your plan is taking longer than usual to change. There is no need to pay
+              again.{' '}
+              <button type="button" className="underline" onClick={confirm.again}>
+                Check again
+              </button>
+            </>
+          ) : (
+            'Thank you. Confirming your plan with the payment provider…'
+          )}
+          {confirmed && data.app && <> {backLink(data.app)}</>}
         </p>
       )}
       {returned === 'canceled' && (
@@ -75,19 +89,104 @@ export function Billing(): ReactNode {
           Checkout was canceled. Nothing was charged.
         </p>
       )}
-      <BillingView org={org} status={status.data} />
+      <BillingView org={org} status={data} confirming={confirming} />
+      {data.app && (returned !== 'success' || confirm.late) && (
+        <p className="mt-6 text-sm">{backLink(data.app)}</p>
+      )}
     </>
   );
 }
 
-/** The plan, the subscription and the plans to choose from. */
-export function BillingView({ org, status: s }: { org: string; status: BillingStatus }): ReactNode {
+/** How often a return from checkout asks whether the plan changed, for how long, and how long one read may take. */
+const CONFIRM_EVERY_MS = 2000;
+const CONFIRM_FOR_MS = 60_000;
+const CONFIRM_READ_MS = 10_000;
+
+/**
+ * useConfirmation reads the billing again while waiting for the payment
+ * provider to confirm a checkout, which usually takes a few seconds. late is
+ * whether it gave up; again starts over. A read that fails, or takes too long,
+ * is tried again.
+ */
+function useConfirmation(
+  org: string,
+  waiting: boolean
+): { data?: BillingStatus; late: boolean; again: () => void } {
+  const [round, setRound] = useState(0);
+  const [found, setFound] = useState<{ org: string; data: BillingStatus }>();
+  const [lateRound, setLateRound] = useState(-1);
+  useEffect(() => {
+    if (!waiting) return;
+    let live = true;
+    let read: AbortController | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    const stop = Date.now() + CONFIRM_FOR_MS;
+    const ask = async (): Promise<void> => {
+      const reading = new AbortController();
+      read = reading;
+      const deadline = setTimeout(() => reading.abort(), CONFIRM_READ_MS);
+      const data = await api.billing(org, reading.signal).catch(() => undefined);
+      clearTimeout(deadline);
+      if (!live) return;
+      if (data) setFound({ org, data });
+      if (data && holds(data)) return;
+      if (Date.now() >= stop) setLateRound(round);
+      else timer = setTimeout(() => void ask(), CONFIRM_EVERY_MS);
+    };
+    timer = setTimeout(() => void ask(), CONFIRM_EVERY_MS);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      read?.abort();
+    };
+  }, [org, waiting, round]);
+  return {
+    data: found?.org === org ? found.data : undefined,
+    late: lateRound === round,
+    again: () => setRound((n) => n + 1),
+  };
+}
+
+/** Subscription statuses the billing portal can act on; any other has ended or never started. */
+const HELD = ['active', 'trialing', 'past_due', 'unpaid', 'paused'];
+
+/** Whether a payment provider subscription stands behind the plan. */
+function holds(s: BillingStatus): boolean {
+  return (s.subscription?.paid ?? false) && HELD.includes(s.subscription?.status ?? '');
+}
+
+function planName(s: BillingStatus, id: string): string {
+  return s.pricing.plans.find((p) => p.id === id)?.name ?? id;
+}
+
+function backLink(app: NonNullable<BillingStatus['app']>): ReactNode {
+  return (
+    <a className="underline" href={app.url}>
+      Back to {app.name}
+    </a>
+  );
+}
+
+/**
+ * The plan, the subscription and the plans to choose from. confirming is
+ * whether a checkout waits to be confirmed, when no other plan is offered.
+ */
+export function BillingView({
+  org,
+  status: s,
+  confirming = false,
+}: {
+  org: string;
+  status: BillingStatus;
+  confirming?: boolean;
+}): ReactNode {
   const yearly = s.pricing.plans.some((p) => price(p, 'year'));
   const [interval, setPeriod] = useState<'month' | 'year'>('month');
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const current = s.pricing.plans.find((p) => p.id === s.plan);
-  const paid = s.subscription?.paid ?? false;
+  const paid = holds(s);
+  const next = s.subscription && subscriptionText(s.subscription, s.plan, s);
 
   async function go(key: string, fn: () => Promise<string>) {
     setBusy(key);
@@ -107,11 +206,7 @@ export function BillingView({ org, status: s }: { org: string; status: BillingSt
           <div>
             <p className="text-sm text-muted-foreground">Current plan</p>
             <p className="text-lg font-semibold">{current?.name ?? s.plan}</p>
-            {s.subscription && subscriptionText(s.subscription, s.plan) && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {subscriptionText(s.subscription, s.plan)}
-              </p>
-            )}
+            {next && <p className="mt-1 text-sm text-muted-foreground">{next}</p>}
           </div>
           {paid && s.canManage && (
             <Button
@@ -170,6 +265,11 @@ export function BillingView({ org, status: s }: { org: string; status: BillingSt
             </div>
           )}
         </div>
+        {s.taxAdded && (
+          <p className="mb-3 text-sm text-muted-foreground">
+            Prices don't include tax. Any tax is added at checkout and to each renewal.
+          </p>
+        )}
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {s.pricing.plans.map((p, i) => {
             // A plan without a price for the chosen interval shows, and sells, the one it has.
@@ -180,6 +280,7 @@ export function BillingView({ org, status: s }: { org: string; status: BillingSt
               s.canManage &&
               !s.setByOperator &&
               !paid &&
+              !confirming &&
               p.selfServe &&
               !p.free &&
               pr !== undefined;
@@ -196,6 +297,7 @@ export function BillingView({ org, status: s }: { org: string; status: BillingSt
                       <span className="text-sm font-normal text-muted-foreground">
                         {' '}
                         / {pr.interval}
+                        {s.taxAdded && ' plus tax'}
                       </span>
                     )}
                   </p>
@@ -274,21 +376,55 @@ function limitText(l: LimitRow, i: number): string {
   return `${l.name}: ${c.max.toLocaleString()}${PER[l.period]}${c.fairUse ? ' (fair use)' : ''}`;
 }
 
-/** subscriptionText says what happens next to a subscription. */
+const date = (at: string): string =>
+  new Date(at).toLocaleDateString(undefined, { dateStyle: 'medium' });
+
+/**
+ * subscriptionText says what happens next to a subscription. status names the
+ * plans and their prices; without it a plan is named by its ID.
+ */
 export function subscriptionText(
   sub: NonNullable<BillingStatus['subscription']>,
-  plan: string
+  plan: string,
+  status?: BillingStatus
 ): string {
-  const end = new Date(sub.currentPeriodEnd).toLocaleDateString(undefined, { dateStyle: 'medium' });
+  const end = date(sub.currentPeriodEnd);
   switch (sub.status) {
-    case 'trialing':
-      return `Free trial until ${end}.`;
     case 'past_due':
       return 'The last payment failed. Update the card in the billing portal to keep the plan.';
-    case 'active':
-      if (!sub.paid || sub.plan !== plan) return '';
-      return sub.cancelAtPeriodEnd ? `Canceled; the plan ends on ${end}.` : `Renews on ${end}.`;
+    case 'unpaid':
+      return 'The last payments failed. Update the card in the billing portal to get the plan back.';
+    case 'paused':
+      return 'The subscription is paused. Open the billing portal to resume it.';
+    case 'incomplete':
+      return sub.paid ? 'The payment was not completed. Choose a plan to try again.' : '';
+    case 'trialing':
+    case 'active': {
+      const trial = sub.status === 'trialing';
+      if (!trial && (!sub.paid || sub.plan !== plan)) return '';
+      if (sub.next?.kind === 'ends' || (!sub.next && sub.cancelAtPeriodEnd)) {
+        const at = sub.next?.at ? date(sub.next.at) : end;
+        return `Canceled; the ${trial ? 'trial' : 'plan'} ends on ${at}.`;
+      }
+      if (sub.next?.kind === 'changes') return changeText(sub.next, status);
+      return trial ? `Free trial until ${end}.` : `Renews on ${end}${cost(sub, status)}.`;
+    }
     default:
       return sub.paid ? 'The subscription has ended.' : '';
   }
+}
+
+function changeText(next: NextChange, status?: BillingStatus): string {
+  const when = next.at ? ` on ${date(next.at)}` : '';
+  if (!next.plan) return `The subscription changes${when}.`;
+  const name = status ? planName(status, next.plan) : next.plan;
+  return `Changes to ${name}${when}${cost({ plan: next.plan, interval: next.interval }, status)}.`;
+}
+
+/** The price of a plan in a sentence, or nothing when it is not known. */
+function cost(of: { plan: string; interval?: Price['interval'] }, status?: BillingStatus): string {
+  const p = status?.pricing.plans.find((x) => x.id === of.plan);
+  const pr = p && of.interval && price(p, of.interval);
+  if (!status || !pr) return '';
+  return `, ${money(pr.amountCents, status.pricing.currency)} a ${pr.interval}${status.taxAdded ? ' plus tax' : ''}`;
 }
