@@ -116,9 +116,20 @@ deployment".
 - **Owners and admins** choose a plan, which sends them to checkout, and,
   once the organization pays, open the billing portal to change or cancel
   the plan, update the card and download invoices.
-- **Returning from checkout,** `?checkout=success` thanks the buyer and
-  offers a refresh, since the plan changes when the payment provider
-  confirms it; `?checkout=canceled` says nothing was charged.
+- **What is next** follows the plan: "Renews on Jan 1, 2027, $19 a month plus
+  tax", "Changes to Plus on Jan 1, 2027", or "Canceled; the plan ends on Jan 1,
+  2027", from `subscription.next` (SystemForge v0.45.0 or later; an earlier one
+  shows the renewal or the cancellation alone).
+- **Tax:** when the deployment adds tax at checkout (`taxAdded`), each price
+  says "plus tax".
+- **Returning from checkout,** `?checkout=success` asks every two seconds, for
+  up to a minute, whether the payment provider has confirmed the plan, and
+  offers no other plan meanwhile. Then it says which plan the organization is
+  on, or that there is no need to pay again. `?checkout=canceled` says nothing
+  was charged.
+- **Back to the application:** a link to `app`, when the deployment names one.
+- **An incomplete first payment** leaves the plans on sale, and a subscription
+  that is unpaid or paused is sent to the billing portal.
 - **Free mode,** when the deployment takes no payments, shows the plans
   with no way to buy and says so. A test-mode key shows "Test mode: no real
   charges".
