@@ -28,7 +28,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "posthog-js": "1.447.5"
+    "posthog-js": "1.455.4"
   },
   "devDependencies": {
     "tsup": "^9.0.0",
