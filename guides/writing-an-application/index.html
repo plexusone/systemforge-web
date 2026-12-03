@@ -569,6 +569,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#5-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2157,6 +2168,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../releases/v0.15.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.15.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../releases/v0.14.0/" class="md-nav__link">
         
   
@@ -2787,6 +2826,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#5-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2880,6 +2930,28 @@ one front end per application, served on the application's host:</p>
 <p>The application does not change: swapping the shell changes only the chrome.
 See <a href="../../architecture/composition/">Composing applications</a> for one front
 end per application versus several in one build.</p>
+<h2 id="5-settings">5. Settings<a class="headerlink" href="#5-settings" title="Permanent link">&para;</a></h2>
+<p>Every application on SystemForge shares one set of Settings pages for what
+belongs to the organization or the person rather than to the application:
+members, connections, plan and billing, and the account. SystemAuth serves
+them as its console, and every application follows the same naming:</p>
+<ul>
+<li><strong>Call them Settings</strong> wherever people see them. "Console" is their name in
+  code, package names and paths, not in the interface; "Admin" suggests pages
+  only administrators may open, and members use them too.</li>
+<li><strong>Open them from the profile menu.</strong> <code>ProfileMenu</code> adds a Settings entry
+  when the app catalog lists the console with the ID <code>console</code>, at the
+  current organization. An application with its own session passes the
+  address as <code>settingsHref</code>.</li>
+<li><strong>Keep one Settings.</strong> Name the application's own options page after what
+  it holds, such as Branding or Notifications, not Settings.</li>
+<li><strong>Link to a section directly</strong> when a page needs one, such as
+  <code>…/console/orgs/{org}/billing</code> from a plan page or
+  <code>…/connections/new/{provider}?return_to=…</code> from a page that needs a
+  connection.</li>
+</ul>
+<p>Inside Settings, the organization's pages are grouped under <strong>Organization</strong>.
+The person's own pages, under <strong>Account</strong>, join them there as they are added.</p>
 
 
 

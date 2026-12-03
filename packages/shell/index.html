@@ -2307,6 +2307,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../releases/v0.15.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v0.15.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../releases/v0.14.0/" class="md-nav__link">
         
   
@@ -3226,9 +3254,17 @@ is called for you by <code>ShellProvider</code>, so by <code>AppShell</code>, an
 <h3 id="profile-menu">Profile menu<a class="headerlink" href="#profile-menu" title="Permanent link">&para;</a></h3>
 <p>Under <code>SessionProvider</code>, the bar shows <code>ProfileMenu</code>: who is signed in (a name
 that is an email address is not shown as a name), the current organization, the role held in this application (falling back to
-the organization role), the application's <code>profileItems</code>, and sign out. It
-has no default links. Applications on <code>AuthProvider</code> keep <code>UserMenu</code>, whose
-default links were removed for the same reason.</p>
+the organization role), <strong>Settings</strong>, the application's <code>profileItems</code>, and sign out.
+Applications on <code>AuthProvider</code> keep <code>UserMenu</code>, which has no default links.</p>
+<p><strong>Settings</strong> opens the shared pages for the organization and the account,
+SystemAuth's console. It is there when the session's app catalog lists the
+console (ID <code>console</code>) and goes to the current organization's pages; a page
+outside the catalog sets <code>settingsHref</code>, and <code>settingsHref={null}</code> leaves it
+out. The console itself leaves it out. An entry on another origin, such as
+Settings on the SystemAuth host, is loaded in full; <code>onNavigate</code> routes only
+this application's own paths. See
+<a href="../../guides/writing-an-application/#5-settings">Settings</a> for the naming
+every application follows.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">&lt;</span><span class="nt">AppShell</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="na">appName</span><span class="o">=</span><span class="s">&quot;Reports&quot;</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="na">app</span><span class="o">=</span><span class="p">{{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;reports&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">name</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;Reports&#39;</span><span class="p">,</span><span class="w"> </span><span class="nx">url</span><span class="o">:</span><span class="w"> </span><span class="s1">&#39;/&#39;</span><span class="w"> </span><span class="p">}}</span>
