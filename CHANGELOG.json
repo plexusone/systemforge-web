@@ -7,6 +7,41 @@
   "maintainers": ["grokify", "johncwang@gmail.com"],
   "releases": [
     {
+      "version": "v0.15.0",
+      "date": "2026-12-02",
+      "highlights": [
+        {
+          "description": "Every application opens the shared Settings pages (SystemAuth's console) from its profile menu, and the console's pages are called Settings"
+        },
+        {
+          "description": "Packages: `@plexusone/shell` 0.3.2 and `@plexusone/console` 0.5.1; the others are unchanged"
+        }
+      ],
+      "added": [
+        {
+          "description": "`ProfileMenu` shows Settings, from the app catalog's `console` entry at the current organization, or `settingsHref`; `settingsHref={null}` leaves it out, and `AppShell` and `Navbar` pass it through"
+        },
+        {
+          "description": "`catalogSettingsHref` and `SETTINGS_APP_ID` are exported from `@plexusone/shell`"
+        }
+      ],
+      "changed": [
+        {
+          "description": "The console's pages are named Settings, in their header and wherever the application's name is shown"
+        }
+      ],
+      "tests": [
+        {
+          "description": "The Settings entry from the catalog, from `settingsHref`, left out by `null` and on the console itself"
+        }
+      ],
+      "documentation": [
+        {
+          "description": "Writing an application: the Settings naming every application follows; the shell's profile menu and the console's package page describe it"
+        }
+      ]
+    },
+    {
       "version": "v0.14.0",
       "date": "2026-12-01",
       "highlights": [
