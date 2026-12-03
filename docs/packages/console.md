@@ -1,5 +1,10 @@
 # @plexusone/console
 
+People see these pages as **Settings**: the profile menu's Settings entry
+opens them, and their header says Settings. "Console" is their name in code,
+package names and paths only. See
+[Settings](../guides/writing-an-application.md#5-settings).
+
 The organization console's pages: an organization's connections to external
 services, a gallery of services to connect, a step-by-step wizard for each,
 driven by the service's manifest, and the organization's plan and billing.
