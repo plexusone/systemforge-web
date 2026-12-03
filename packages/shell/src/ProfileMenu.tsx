@@ -56,7 +56,21 @@ export function catalogSettingsHref(
   const entry = apps.find((a) => a.id === SETTINGS_APP_ID);
   if (!entry) return undefined;
   const base = entry.url.replace(/\/+$/, '');
-  return organizationId ? `${base}/orgs/${encodeURIComponent(organizationId)}` : base;
+  return organizationId ? `${base}/orgs/${encodeURIComponent(organizationId)}` : base || '/';
+}
+
+/**
+ * Whether href is on another origin, such as the Settings pages on the
+ * SystemAuth host. Client-side routing cannot reach it, so the menu loads it.
+ */
+function otherOrigin(href: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URL(href, window.location.href).origin !== window.location.origin;
+  } catch {
+    // Not a URL the browser can resolve: leave it to the application's navigation.
+    return false;
+  }
 }
 
 /** One or two initials from a name or email, for an avatar without an image. */
@@ -121,7 +135,7 @@ export function ProfileMenu({
     if (item.onClick) {
       item.onClick();
     } else if (item.href) {
-      if (onNavigate) onNavigate(item.href);
+      if (onNavigate && !otherOrigin(item.href)) onNavigate(item.href);
       else navigateTo(item.href);
     }
   };

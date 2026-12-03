@@ -37,6 +37,18 @@ describe('initials', () => {
   });
 });
 
+/** Stubs window.location on this origin and returns its assign. */
+function stubLocation() {
+  const assign = vi.fn();
+  const here = new URL('https://app.example.com/items');
+  vi.spyOn(window, 'location', 'get').mockReturnValue({
+    href: here.href,
+    origin: here.origin,
+    assign,
+  } as unknown as Location);
+  return assign;
+}
+
 describe('catalogSettingsHref', () => {
   it('finds the console in the catalog, at the organization', () => {
     const apps = [
@@ -48,6 +60,8 @@ describe('catalogSettingsHref', () => {
     );
     expect(catalogSettingsHref(apps)).toBe('https://account.example.com/console');
     expect(catalogSettingsHref(apps.slice(0, 1), 'org-1')).toBeUndefined();
+    expect(catalogSettingsHref([{ id: 'console', url: '/' }])).toBe('/');
+    expect(catalogSettingsHref([{ id: 'console', url: '/' }], 'o')).toBe('/orgs/o');
   });
 });
 
@@ -121,8 +135,15 @@ describe('ProfileMenu', () => {
       'API keys',
       'Sign out',
     ]);
+    const assign = stubLocation();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
-    expect(onNavigate).toHaveBeenCalledWith('https://account.example.com/console/orgs/org%201');
+    // Settings is on another origin: loaded in full, not routed in this application.
+    expect(assign).toHaveBeenCalledWith('https://account.example.com/console/orgs/org%201');
+    expect(onNavigate).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    await openMenu(/Account: Ada/);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'API keys' }));
+    expect(onNavigate).toHaveBeenCalledWith('/keys');
   });
 
   it('takes Settings from settingsHref, or leaves it out', async () => {
@@ -136,12 +157,13 @@ describe('ProfileMenu', () => {
     };
     const { unmount } = render(
       <WithSession session={session}>
-        <ProfileMenu settingsHref="https://example.com/settings" onNavigate={onNavigate} />
+        <ProfileMenu settingsHref="/settings" onNavigate={onNavigate} />
       </WithSession>
     );
     await openMenu(/Account: Ada/);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
-    expect(onNavigate).toHaveBeenCalledWith('https://example.com/settings');
+    // A path in this application is routed by it.
+    expect(onNavigate).toHaveBeenCalledWith('/settings');
     unmount();
 
     for (const props of [{ settingsHref: null }, { appId: 'console' }]) {
