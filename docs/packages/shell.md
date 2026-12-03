@@ -155,7 +155,9 @@ Applications on `AuthProvider` keep `UserMenu`, which has no default links.
 SystemAuth's console. It is there when the session's app catalog lists the
 console (ID `console`) and goes to the current organization's pages; a page
 outside the catalog sets `settingsHref`, and `settingsHref={null}` leaves it
-out. The console itself leaves it out. See
+out. The console itself leaves it out. An entry on another origin, such as
+Settings on the SystemAuth host, is loaded in full; `onNavigate` routes only
+this application's own paths. See
 [Settings](../guides/writing-an-application.md#5-settings) for the naming
 every application follows.
 
