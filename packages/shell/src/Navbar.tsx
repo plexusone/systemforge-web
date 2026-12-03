@@ -44,6 +44,7 @@ export function Navbar({
   command,
   actions,
   profileItems,
+  settingsHref,
   showThemeToggle = false,
 }: NavbarProps): ReactNode {
   // An application on SessionProvider gets the session's profile menu; one
@@ -108,6 +109,7 @@ export function Navbar({
           appId={app?.id}
           organizationId={organizationId}
           items={profileItems ?? userActions}
+          settingsHref={settingsHref}
           onNavigate={onNavigate}
         />
       ) : (

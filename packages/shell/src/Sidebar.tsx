@@ -139,7 +139,7 @@ function NavSectionComponent({
  *     {
  *       items: [
  *         { id: 'home', label: 'Home', href: '/', icon: <HomeIcon /> },
- *         { id: 'settings', label: 'Settings', href: '/settings', icon: <SettingsIcon /> },
+ *         { id: 'reports', label: 'Reports', href: '/reports', icon: <ReportsIcon /> },
  *       ],
  *     },
  *   ]}
