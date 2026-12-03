@@ -148,9 +148,18 @@ is called for you by `ShellProvider`, so by `AppShell`, and by
 
 Under `SessionProvider`, the bar shows `ProfileMenu`: who is signed in (a name
 that is an email address is not shown as a name), the current organization, the role held in this application (falling back to
-the organization role), the application's `profileItems`, and sign out. It
-has no default links. Applications on `AuthProvider` keep `UserMenu`, whose
-default links were removed for the same reason.
+the organization role), **Settings**, the application's `profileItems`, and sign out.
+Applications on `AuthProvider` keep `UserMenu`, which has no default links.
+
+**Settings** opens the shared pages for the organization and the account,
+SystemAuth's console. It is there when the session's app catalog lists the
+console (ID `console`) and goes to the current organization's pages; a page
+outside the catalog sets `settingsHref`, and `settingsHref={null}` leaves it
+out. The console itself leaves it out. An entry on another origin, such as
+Settings on the SystemAuth host, is loaded in full; `onNavigate` routes only
+this application's own paths. See
+[Settings](../guides/writing-an-application.md#5-settings) for the naming
+every application follows.
 
 ```tsx
 <AppShell

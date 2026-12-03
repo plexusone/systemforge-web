@@ -12,7 +12,8 @@ export const CONSOLE_APP_ID = 'console';
 const org = (id: string) => `/orgs/${encodeURIComponent(id)}`;
 
 /**
- * createConsoleApp is the organization console's pages, for createHost: an
+ * createConsoleApp is the organization console's pages, shown to people as
+ * Settings, for createHost: an
  * organization's connections, a gallery of services to connect, a
  * step-by-step wizard for each, and the organization's plan and billing. Routes are relative to `/orgs/{id}/`.
  * options.nextSteps lets the host point a connection at the products that
@@ -21,7 +22,8 @@ const org = (id: string) => `/orgs/${encodeURIComponent(id)}`;
 export function createConsoleApp(options: ConsoleOptions = {}): AppModule {
   return {
     id: CONSOLE_APP_ID,
-    name: 'Console',
+    // People call these pages Settings; "console" stays the internal name.
+    name: 'Settings',
     routes: [
       {
         path: '',

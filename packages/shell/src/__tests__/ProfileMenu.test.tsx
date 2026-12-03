@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { describe, expect, it, vi } from 'vitest';
 import { SessionClient, SessionProvider, type WireSession } from '@plexusone/auth';
 import { Navbar } from '../Navbar';
-import { ProfileMenu, initials } from '../ProfileMenu';
+import { ProfileMenu, catalogSettingsHref, initials } from '../ProfileMenu';
 import { WithSession, wire } from './session';
 
 async function openMenu(name: RegExp) {
@@ -34,6 +34,34 @@ describe('initials', () => {
     expect(initials('grace.hopper@example.com')).toBe('GH');
     expect(initials('ada')).toBe('A');
     expect(initials(undefined)).toBe('?');
+  });
+});
+
+/** Stubs window.location on this origin and returns its assign. */
+function stubLocation() {
+  const assign = vi.fn();
+  const here = new URL('https://app.example.com/items');
+  vi.spyOn(window, 'location', 'get').mockReturnValue({
+    href: here.href,
+    origin: here.origin,
+    assign,
+  } as unknown as Location);
+  return assign;
+}
+
+describe('catalogSettingsHref', () => {
+  it('finds the console in the catalog, at the organization', () => {
+    const apps = [
+      { id: 'build', url: 'https://app.example.com' },
+      { id: 'console', url: 'https://account.example.com/console/' },
+    ];
+    expect(catalogSettingsHref(apps, 'org-1')).toBe(
+      'https://account.example.com/console/orgs/org-1'
+    );
+    expect(catalogSettingsHref(apps)).toBe('https://account.example.com/console');
+    expect(catalogSettingsHref(apps.slice(0, 1), 'org-1')).toBeUndefined();
+    expect(catalogSettingsHref([{ id: 'console', url: '/' }])).toBe('/');
+    expect(catalogSettingsHref([{ id: 'console', url: '/' }], 'o')).toBe('/orgs/o');
   });
 });
 
@@ -81,6 +109,73 @@ describe('ProfileMenu', () => {
     );
     await openMenu(/Account: Ada/);
     expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Sign out']);
+  });
+
+  it('links to Settings from the catalog’s console entry, first', async () => {
+    const onNavigate = vi.fn();
+    const session = {
+      ...wire,
+      apps: [
+        ...wire.apps!,
+        { id: 'console', name: 'Settings', url: 'https://account.example.com/console/' },
+      ],
+    };
+    render(
+      <WithSession session={session}>
+        <ProfileMenu
+          organizationId="org 1"
+          onNavigate={onNavigate}
+          items={[{ id: 'keys', label: 'API keys', href: '/keys' }]}
+        />
+      </WithSession>
+    );
+    await openMenu(/Account: Ada/);
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
+      'Settings',
+      'API keys',
+      'Sign out',
+    ]);
+    const assign = stubLocation();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    // Settings is on another origin: loaded in full, not routed in this application.
+    expect(assign).toHaveBeenCalledWith('https://account.example.com/console/orgs/org%201');
+    expect(onNavigate).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+    await openMenu(/Account: Ada/);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'API keys' }));
+    expect(onNavigate).toHaveBeenCalledWith('/keys');
+  });
+
+  it('takes Settings from settingsHref, or leaves it out', async () => {
+    const onNavigate = vi.fn();
+    const session = {
+      ...wire,
+      apps: [
+        ...wire.apps!,
+        { id: 'console', name: 'Settings', url: 'https://account.example.com/console' },
+      ],
+    };
+    const { unmount } = render(
+      <WithSession session={session}>
+        <ProfileMenu settingsHref="/settings" onNavigate={onNavigate} />
+      </WithSession>
+    );
+    await openMenu(/Account: Ada/);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    // A path in this application is routed by it.
+    expect(onNavigate).toHaveBeenCalledWith('/settings');
+    unmount();
+
+    for (const props of [{ settingsHref: null }, { appId: 'console' }]) {
+      const { unmount: done } = render(
+        <WithSession session={session}>
+          <ProfileMenu {...props} />
+        </WithSession>
+      );
+      await openMenu(/Account: Ada/);
+      expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Sign out']);
+      done();
+    }
   });
 
   it('runs the application’s entries', async () => {

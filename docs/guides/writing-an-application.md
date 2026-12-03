@@ -92,3 +92,27 @@ createRoot(root).render(createHost({ app: reportsApp, shell: StackShell }));
 The application does not change: swapping the shell changes only the chrome.
 See [Composing applications](../architecture/composition.md) for one front
 end per application versus several in one build.
+
+## 5. Settings
+
+Every application on SystemForge shares one set of Settings pages for what
+belongs to the organization or the person rather than to the application:
+members, connections, plan and billing, and the account. SystemAuth serves
+them as its console, and every application follows the same naming:
+
+- **Call them Settings** wherever people see them. "Console" is their name in
+  code, package names and paths, not in the interface; "Admin" suggests pages
+  only administrators may open, and members use them too.
+- **Open them from the profile menu.** `ProfileMenu` adds a Settings entry
+  when the app catalog lists the console with the ID `console`, at the
+  current organization. An application with its own session passes the
+  address as `settingsHref`.
+- **Keep one Settings.** Name the application's own options page after what
+  it holds, such as Branding or Notifications, not Settings.
+- **Link to a section directly** when a page needs one, such as
+  `…/console/orgs/{org}/billing` from a plan page or
+  `…/connections/new/{provider}?return_to=…` from a page that needs a
+  connection.
+
+Inside Settings, the organization's pages are grouped under **Organization**.
+The person's own pages, under **Account**, join them there as they are added.

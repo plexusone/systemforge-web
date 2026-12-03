@@ -17,7 +17,7 @@
  *             {
  *               items: [
  *                 { id: 'home', label: 'Home', href: '/', icon: <HomeIcon /> },
- *                 { id: 'settings', label: 'Settings', href: '/settings' },
+ *                 { id: 'reports', label: 'Reports', href: '/reports' },
  *               ],
  *             },
  *           ]}
@@ -49,7 +49,7 @@ export { ProductSwitcher } from './ProductSwitcher';
 export type { ProductSwitcherProps } from './ProductSwitcher';
 export { switcherApps } from './switcher';
 export { UserMenu } from './UserMenu';
-export { ProfileMenu, initials } from './ProfileMenu';
+export { ProfileMenu, SETTINGS_APP_ID, catalogSettingsHref, initials } from './ProfileMenu';
 export type { ProfileMenuProps } from './ProfileMenu';
 export { ThemeToggle } from './ThemeToggle';
 export {

@@ -217,6 +217,13 @@ export interface AppShellConfig {
   profileItems?: UserAction[];
 
   /**
+   * Where the profile menu's Settings entry goes: the shared pages for the
+   * organization and the account. Default: the app catalog's `console`
+   * entry; `null` leaves it out.
+   */
+  settingsHref?: string | null;
+
+  /**
    * Show the light, dark and system theme toggle. Default false.
    */
   showThemeToggle?: boolean;
@@ -353,6 +360,13 @@ export interface NavbarProps {
    * The application's own entries in the profile menu, above sign-out.
    */
   profileItems?: UserAction[];
+
+  /**
+   * Where the profile menu's Settings entry goes: the shared pages for the
+   * organization and the account. Default: the app catalog's `console`
+   * entry; `null` leaves it out.
+   */
+  settingsHref?: string | null;
 
   /**
    * Show the light, dark and system theme toggle. Default false.

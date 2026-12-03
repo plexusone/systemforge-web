@@ -25,6 +25,7 @@ function AppShellInner({
   command,
   actions,
   profileItems,
+  settingsHref,
   showThemeToggle,
 }: AppShellProps): ReactNode {
   const {
@@ -81,6 +82,7 @@ function AppShellInner({
           command={command}
           actions={actions}
           profileItems={profileItems}
+          settingsHref={settingsHref}
           showThemeToggle={showThemeToggle}
         />
 
@@ -102,7 +104,7 @@ function AppShellInner({
  *     {
  *       items: [
  *         { id: 'home', label: 'Home', href: '/', icon: <HomeIcon /> },
- *         { id: 'settings', label: 'Settings', href: '/settings', icon: <SettingsIcon /> },
+ *         { id: 'reports', label: 'Reports', href: '/reports', icon: <ReportsIcon /> },
  *       ],
  *     },
  *   ]}

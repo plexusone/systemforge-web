@@ -29,10 +29,48 @@ export interface ProfileMenuProps {
   organizationId?: string;
   /** The application's own entries, shown above sign-out. Default: none. */
   items?: UserAction[];
+  /**
+   * Where the shared Settings pages are: the organization's members,
+   * connections, plan and billing, and the person's account. Default: the
+   * app catalog's `console` entry, at the current organization. `null` leaves
+   * the entry out.
+   */
+  settingsHref?: string | null;
   /** Navigation for entries with an href, for SPA routing. */
   onNavigate?: (href: string) => void;
   /** Called when signing out fails. Default: logged to the console. */
   onSignOutError?: (err: unknown) => void;
+}
+
+/** The app catalog's ID for the shared Settings pages, SystemAuth's console. */
+export const SETTINGS_APP_ID = 'console';
+
+/**
+ * The shared Settings pages for an organization, from the app catalog's
+ * `console` entry; undefined when the catalog does not list it.
+ */
+export function catalogSettingsHref(
+  apps: ReadonlyArray<{ id: string; url: string }>,
+  organizationId?: string
+): string | undefined {
+  const entry = apps.find((a) => a.id === SETTINGS_APP_ID);
+  if (!entry) return undefined;
+  const base = entry.url.replace(/\/+$/, '');
+  return organizationId ? `${base}/orgs/${encodeURIComponent(organizationId)}` : base || '/';
+}
+
+/**
+ * Whether href is on another origin, such as the Settings pages on the
+ * SystemAuth host. Client-side routing cannot reach it, so the menu loads it.
+ */
+function otherOrigin(href: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URL(href, window.location.href).origin !== window.location.origin;
+  } catch {
+    // Not a URL the browser can resolve: leave it to the application's navigation.
+    return false;
+  }
 }
 
 /** One or two initials from a name or email, for an avatar without an image. */
@@ -46,7 +84,10 @@ export function initials(nameOrEmail: string | undefined): string {
 
 /**
  * ProfileMenu shows who is signed in, the current organization and the role
- * held in this application, the application's own entries, and sign out. It
+ * held in this application, Settings, the application's own entries, and
+ * sign out. Settings links to the shared pages for the organization and the
+ * account (SystemAuth's console); an application names its own options page
+ * after what it holds, so that there is one Settings. It
  * reads the session from SessionProvider and renders nothing without a
  * signed-in session.
  *
@@ -59,6 +100,7 @@ export function ProfileMenu({
   appId,
   organizationId,
   items = [],
+  settingsHref,
   onNavigate,
   onSignOutError = (err) => console.error('signing out failed', err),
 }: ProfileMenuProps): ReactNode {
@@ -79,11 +121,21 @@ export function ProfileMenu({
     ? (appId && membership.applications[appId]) || membership.role
     : undefined;
 
+  const settings =
+    settingsHref === undefined
+      ? appId === SETTINGS_APP_ID
+        ? undefined
+        : catalogSettingsHref(ctx.session.apps, organizationId)
+      : (settingsHref ?? undefined);
+  const entries: UserAction[] = settings
+    ? [{ id: 'settings', label: 'Settings', href: settings }, ...items]
+    : items;
+
   const run = (item: UserAction) => {
     if (item.onClick) {
       item.onClick();
     } else if (item.href) {
-      if (onNavigate) onNavigate(item.href);
+      if (onNavigate && !otherOrigin(item.href)) onNavigate(item.href);
       else navigateTo(item.href);
     }
   };
@@ -133,10 +185,10 @@ export function ProfileMenu({
         )}
 
         <DropdownMenuSeparator />
-        {items.length > 0 && (
+        {entries.length > 0 && (
           <>
             <DropdownMenuGroup>
-              {items.map((item) => (
+              {entries.map((item) => (
                 <DropdownMenuItem
                   key={item.id}
                   onSelect={() => run(item)}
